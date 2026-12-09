@@ -1,5 +1,31 @@
 # pray45-framework
 
+[![CI](https://github.com/alex-antohi/pray45-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/alex-antohi/pray45-framework/actions/workflows/ci.yml)
+
+An Nx + Angular SSR framework for small client websites, with Supabase auth, row-level security and Vercel deploys.
+
+**Highlights**
+
+- Nx monorepo: a sandbox Angular 21 SSR app (`apps/sandbox`) and shared libraries in `libs/` (`auth`, `ui`).
+- Role and permission framework (client, staff, admin, super_admin) with guards in `libs/auth`.
+- Email sign-in without passwords: a link or a 6-digit code, through Supabase Auth (in progress).
+- Access rules are tested: `supabase/tests` runs every migration on an in-memory Postgres and checks row-level security.
+- Every technical choice is recorded in the decision log, `docs/decizii.md`.
+
+Live demo (sandbox site): https://pray45-framework.vercel.app
+
+![Pray45 sandbox: brand fonts and colours, changed live by users with the brand.manage permission](docs/screenshots/sandbox.png)
+
+Tests: `npx nx test sandbox` (also `npx nx test auth`, `npx nx test ui`, `npx nx test supabase`).
+
+Architecture, sign-in flow and roles: [docs/architecture.md](docs/architecture.md).
+
+Full documentation below is in Romanian.
+
+---
+
+# pray45-framework
+
 Framework-ul studioului **Pray45** pentru site-uri de prezentare și magazine online.
 
 O bază de cod comună din care construim site-uri pentru clienți: site-uri de prezentare, magazine online, conturi pentru clienți, angajați și administratori, plăți cu Stripe, facturare și rapoarte. Primul client este o **școală de arte marțiale**.
@@ -11,10 +37,7 @@ O bază de cod comună din care construim site-uri pentru clienți: site-uri de 
 | | |
 |---|---|
 | Repository | https://github.com/alex-antohi/pray45-framework |
-| Vercel | https://vercel.com/pray-45/pray45-framework |
-| Supabase | https://supabase.com/dashboard/project/fcdizyuyogaqwkbfrust |
 | Sandbox (producție) | https://pray45-framework.vercel.app |
-| Task-uri (Trello) | https://trello.com/b/IlBnNpRk/pray45-framework (D-041) |
 
 ## Stadiu
 
@@ -29,6 +52,7 @@ O bază de cod comună din care construim site-uri pentru clienți: site-uri de 
 | `AGENTS.md` | Reguli pentru agenți (încărcat automat prin `CLAUDE.md`) |
 | `libs/auth/README.md` | Cum folosește o aplicație rolurile și permisiunile |
 | `libs/ui/README.md` | Cum își declară o aplicație stilul și cum se folosește picker-ul |
+| `docs/architecture.md` | Diagrama arhitecturii, fluxul de autentificare, matricea de roluri, deciziile cheie |
 | `docs/decizii.md` | Jurnalul deciziilor și întrebările deschise. **Sursa de adevăr** pentru stack și arhitectură. |
 | `docs/prezentare/index.html` | Prezentarea pentru clienți (capabilități, roluri, design, proces, contact). Nepublicată online deocamdată (D-030). |
 
@@ -135,3 +159,7 @@ Proiectul `pray-45/pray45-framework` publică deocamdată `apps/sandbox`. Comenz
 | Node.js Version | 22.x |
 
 Build Command, Output Directory și Install Command rămân fără override în dashboard. Un domeniu propriu trebuie adăugat în `security.allowedHosts` din `apps/sandbox/project.json` sau în variabila de mediu `NG_ALLOWED_HOSTS` (D-029).
+
+## License
+
+All rights reserved. Source is public for portfolio review. See LICENSE.
