@@ -15,6 +15,11 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
 | # | Întrebare | Note |
 |---|---|---|
 | Q-10 | Adresa de contact reală a studioului | `contact@pray45.io` e provizorie (D-022). |
+| Q-13 | Numele și domeniul marketplace-ului de servicii | Vezi `docs/plan-servicii.md`. |
+| Q-14 | Doar România la început? Orașul de lansare? | Planul propune lansarea într-un singur oraș. |
+| Q-15 | Modelul de bani: gratuit + promovare + Pro? | D-060, Propusă. |
+| Q-16 | Programările pentru saloane intră în MVP? | Planul le pune după lansare. |
+| Q-17 | Prestatorii pot avea o culoare proprie? | D-057 propune stilul complet al site-ului. |
 
 Întrebări închise: Q-1 → D-017 · Q-2 → D-018 · Q-3 → D-022 · Q-4 → D-020 · Q-6 → D-019 · Q-5, Q-7, Q-8, Q-9 → D-045 · Q-11 → D-050 · Q-12 → D-052.
 
@@ -228,7 +233,7 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
 - **Implementare:** `package.json`.
 
 ## D-028 · Site gol pentru testarea framework-ului
-- **Status:** Implementată
+- **Status:** Implementată · Înlocuită de D-061
 - **Data:** 2026-11-08
 - **Context:** Înainte de site-urile reale, framework-ul are nevoie de un loc în care să fie testat.
 - **Decizie:** Singura aplicație, deocamdată, este `apps/sandbox`: un site gol, cu aceeași configurație ca a viitoarelor site-uri (SSR, Tailwind, PrimeNG). Site-ul școlii de arte marțiale și site-ul propriu Pray45 nu se fac acum.
@@ -504,3 +509,55 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
   7. Șabloanele emailurilor (`magic_link` și `confirmation`) stau în `supabase/templates/`. Pe proiectul găzduit se copiază manual în dashboard, împreună cu adresele de întoarcere permise. Nu folosim `supabase config push`, pentru că ar suprascrie toată configurarea Auth a proiectului.
 - **Consecințe:** Fiecare proiect Supabase al unui client (D-013) are nevoie de aceeași configurare manuală: Site URL, Redirect URLs (`<domeniu>/**`) și cele două șabloane. Până la Resend (D-014), SMTP-ul inclus în Supabase trimite doar câteva emailuri pe oră. Pentru teste rămâne `tools/dev-login.mjs` (D-046). Pachetul inițial al sandbox-ului a trecut de 500 KB (503 KB, din care `supabase-js` e cea mai mare parte), deci pragul de avertizare din `apps/sandbox/project.json` a crescut la 550 KB.
 - **Implementare:** `libs/auth/src/lib/supabase/auth.service.ts`, `libs/auth/src/lib/login/login-form.ts`, `apps/sandbox/src/app/app.routes.server.ts`, `supabase/templates/`, `supabase/config.toml`, `apps/sandbox/project.json`.
+
+## D-055 · Marketplace de servicii: aplicație nouă în monorepo
+- **Status:** Acceptată · confirmată de utilizator pe 2026-12-09, cu ștergerea sandbox-ului (D-061)
+- **Data:** 2026-12-09
+- **Context:** Utilizatorul vrea un „OLX pentru servicii” (instalatori, electricieni, transport cu duba, saloane, frizerii). Planul complet e în `docs/plan-servicii.md`. Ideea depășește scopul din D-001 (site-uri pentru clienți).
+- **Decizie propusă:** Marketplace-ul devine aplicația `apps/servicii` din acest monorepo, tratată ca un client al framework-ului. Codul refolosibil merge în `libs/` (de ex. `libs/listings`, `libs/reviews`).
+- **Consecințe:** D-001 rămâne valabilă; marketplace-ul o extinde. Prioritatea față de primul client (școala de arte marțiale) o stabilește utilizatorul.
+- **Implementare:** —
+
+## D-056 · Un proiect Supabase pentru marketplace, prestatori separați prin RLS
+- **Status:** Propusă
+- **Data:** 2026-12-09
+- **Decizie propusă:** Marketplace-ul are propriul proiect Supabase (conform D-013). Prestatorii stau în același proiect. Proprietatea unei pagini se ține doar în tabelul `provider_members`, creat de o funcție RPC `security definer`; politicile RLS se leagă de `provider_id`. Nu există rol global `prestator`, pentru că în `libs/auth` rolul se schimbă doar de un rang mai mare și nu s-ar putea lua la înscriere. Starea de moderare și planul plătit stau în tabele separate, pe care prestatorul nu le poate scrie.
+- **Consecințe:** `libs/auth` nu se schimbă; accesul pe date al prestatorului se adaugă prin migrările marketplace-ului.
+- **Implementare:** —
+
+## D-057 · Pagina prestatorului folosește stilul site-ului
+- **Status:** Propusă
+- **Data:** 2026-12-09
+- **Decizie propusă:** Fiecare prestator are pagina `/p/<slug>`, un șablon fix al site-ului, randat pe server. Prestatorul alege doar conținutul: copertă, logo, descriere, servicii cu prețuri, galerie, program sau zonă deservită.
+- **Consecințe:** Respectă D-050 (stilul stă în codul aplicației). O culoare proprie per prestator e întrebarea Q-17.
+- **Implementare:** —
+
+## D-058 · Contact prin cerere, fără chat în MVP
+- **Status:** Propusă
+- **Data:** 2026-12-09
+- **Decizie propusă:** Clientul trimite o cerere (descriere, poze, data dorită). Prestatorul primește un email prin Resend și vede cererea în panoul lui. Telefonul prestatorului stă într-un tabel separat și se arată doar utilizatorilor autentificați, printr-o funcție RPC cu limită de apeluri. Nu apare în paginile randate pe server.
+- **Consecințe:** Resend (D-014) devine obligatoriu înainte de lansare. Chat-ul vine după lansare.
+- **Implementare:** —
+
+## D-059 · Recenzii doar după o cerere
+- **Status:** Propusă
+- **Data:** 2026-12-09
+- **Decizie propusă:** Un client lasă o singură recenzie pentru o cerere la care prestatorul a răspuns. Recenziile raportate ajung la moderare. Răspunsurile publice ale prestatorului vin după MVP.
+- **Implementare:** —
+
+## D-060 · Bani: pagina de bază gratuită, promovare și abonament Pro
+- **Status:** Propusă
+- **Data:** 2026-12-09
+- **Decizie propusă:** Pagina de bază e gratuită. Venitul vine din promovare în căutare și din abonamentul Pro, plătite prin Stripe Checkout și confirmate doar din webhook (D-005). Fără comision pe lucrări. Plățile vin după lansare, când facturarea e stabilită (D-045).
+- **Implementare:** —
+
+## D-061 · Sandbox-ul se șterge; framework-ul rămâne separat de marketplace
+- **Status:** Acceptată
+- **Data:** 2026-12-09
+- **Context:** Răspunsul utilizatorului la D-055: sandbox-ul se poate șterge, dar munca de framework trebuie să rămână separată, ca autentificarea cu link, accesul la baza de date și restul să poată fi refolosite în alte proiecte.
+- **Decizie:**
+  1. `apps/servicii` înlocuiește `apps/sandbox`. Sandbox-ul se șterge abia după ce pagina de autentificare, testele ei și proiectul Vercel trec pe noua aplicație, ca să nu se piardă nimic din D-054.
+  2. `libs/auth`, `libs/ui` și migrările framework-ului rămân generice: nu conțin nimic despre prestatori, cereri sau recenzii.
+  3. Codul marketplace-ului stă în `apps/servicii`, iar ce e comun doar în marketplace, în `libs/servicii/*`. Migrările marketplace-ului sunt fișiere separate de cele ale framework-ului.
+- **Consecințe:** Înlocuiește D-028. Framework-ul nu mai are un site de test propriu; marketplace-ul îl testează în practică. Un proiect nou din acest monorepo folosește direct `libs/`. Un proiect dintr-un alt repository ar avea nevoie ca `libs/` să fie publicate ca pachete npm; asta se decide când apare un astfel de proiect.
+- **Implementare:** —

@@ -55,6 +55,8 @@ O bază de cod comună din care construim site-uri pentru clienți: site-uri de 
 | `libs/ui/README.md` | Cum își declară o aplicație stilul și cum se folosește picker-ul |
 | `docs/architecture.md` | Diagrama arhitecturii, fluxul de autentificare, matricea de roluri, deciziile cheie |
 | `docs/decizii.md` | Jurnalul deciziilor și întrebările deschise. **Sursa de adevăr** pentru stack și arhitectură. |
+| `docs/configurare-email.md` | Pașii manuali pentru Resend ca SMTP în Supabase Auth (D-014); pașii 2–7 așteaptă domeniul (Q-13, Q-10) |
+| `docs/plan-servicii.md` | Planul propus pentru marketplace-ul de servicii („OLX pentru servicii”), direcția acceptată (D-055, D-061), restul propus (D-056 … D-060) |
 | `docs/prezentare/index.html` | Prezentarea pentru clienți (capabilități, roluri, design, proces, contact). Nepublicată online deocamdată (D-030). |
 
 ## Stack
@@ -105,7 +107,8 @@ Browser ──► Angular (SSR pe Vercel)
 
 ```
 apps/
-  sandbox/            site pentru testarea framework-ului (există, D-028)
+  sandbox/            site pentru testarea framework-ului (există; se șterge când apare servicii, D-061)
+  servicii/           marketplace de servicii, „OLX pentru servicii” (planificat, D-055)
   arte-martiale/      primul client: branding, pagini, module active (mai târziu)
 libs/
   ui/                 componente și teme comune; stilul și picker-ul există (D-047, D-048)

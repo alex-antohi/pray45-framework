@@ -54,3 +54,6 @@ vitest.config.*.timestamp*
 
 __screenshots__/
 lighthouse-reports/
+
+# Agent worktrees are full checkouts; Nx fails on the duplicate projects
+/.claude/worktrees/
