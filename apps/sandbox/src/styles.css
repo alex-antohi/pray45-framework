@@ -1,3 +1,11 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import '../../../libs/ui/src/styles/tailwind-theme.css';
+/* Scan only app and library code, not docs or markdown. */
+@source './**/*.{ts,html}';
+@source '../../../libs/**/*.{ts,html}';
+
 /*
  * The brand tokens (--font-*, --color-*, --color-on-*) come from provideBrand.
  * The page background is the secondary color (D-053), so text and surfaces are

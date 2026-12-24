@@ -97,10 +97,10 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
 - **Implementare:** `nx.json`, `package.json`, `apps/sandbox/` (D-028), `libs/auth/` (D-038), `libs/ui/` (D-047). Celelalte biblioteci nu există încă.
 
 ## D-012 · UI: Tailwind CSS v4 + PrimeNG
-- **Status:** Acceptată · amânată de D-031
+- **Status:** Implementată (Tailwind v4, D-062) · Acceptată (PrimeNG, amânat de D-031)
 - **Data:** 2026-11-08
 - **Decizie:** Tailwind v4 pentru paginile publice, ca fiecare client să aibă un aspect propriu. PrimeNG pentru zona de admin și rapoarte: tabele de date, filtre, grafice și formulare gata făcute.
-- **Implementare:** —
+- **Implementare:** `.postcssrc.json`, `libs/ui/src/styles/tailwind-theme.css`, `apps/sandbox/src/styles.css`, `package.json`. PrimeNG nu e instalat.
 
 ## D-013 · Un proiect Supabase pentru fiecare client
 - **Status:** Acceptată
@@ -489,3 +489,16 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
   3. În sandbox, culoarea secundară e o nuanță deschisă a culorii principale: `#e3e9fb`, lângă albastrul `#1f47d6`. Pe acest fundal, culoarea principală are contrast 5,9:1.
 - **Consecințe:** Înlocuiește D-047, detaliul 4, în partea despre fundal. Un element colorat cu culoarea secundară are nevoie de un contur, pentru că altfel se pierde în fundal. Clientul trebuie să aleagă culoarea principală și cea de accent astfel încât să se vadă pe culoarea secundară; picker-ul nu verifică acest contrast. Logo-urile date ca imagini trebuie să se vadă pe fundalul ales.
 - **Implementare:** `apps/sandbox/src/styles.css`, `apps/sandbox/src/app/pages/home.ts`, `apps/sandbox/src/app/brand.config.ts`, `libs/ui/picker/src/brand-picker.ts` (eticheta culorii secundare).
+
+## D-062 · Tailwind v4: tema legată de variabilele de stil
+- **Status:** Propusă (punctul 3) · Implementată (restul)
+- **Data:** 2026-12-09
+- **Context:** Etapa 0 din `docs/plan-servicii.md`. D-031 a amânat Tailwind până la prima pagină care are nevoie de el; marketplace-ul are nevoie.
+- **Decizie:**
+  1. `.postcssrc.json` stă la rădăcina workspace-ului: o singură configurare pentru toate aplicațiile.
+  2. Maparea stă în `libs/ui` și folosește `@theme inline reference`. Fără `reference`, CSS-ul final ar conține declarații care se referă la ele însele (`--color-primary: var(--color-primary)`).
+  3. Sandbox-ul importă tema și utilitarele fără preflight, deci aspectul nu se schimbă. `apps/servicii` decide asupra preflight în etapa 1.
+  4. Tailwind caută clase doar în codul aplicației și al bibliotecilor (`source(none)` și `@source`), nu în documentație.
+  5. Fără variantă `dark` (D-052). PrimeNG rămâne amânat.
+- **Consecințe:** Nota din D-047 „Tailwind rămâne neinstalat” nu mai e valabilă. CSS-ul fără `@layer` are prioritate peste utilitare. Stilurile sandbox-ului au crescut de la 0,6 KB la 1,4 KB.
+- **Implementare:** `.postcssrc.json`, `libs/ui/src/styles/tailwind-theme.css`, `libs/ui/README.md`, `apps/sandbox/src/styles.css`, `package.json`.

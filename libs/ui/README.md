@@ -61,7 +61,38 @@ h1, h2, h3 { font-family: var(--font-primary); }
 <lib-brand-mark kind="logo" shape="rectangle" style="--brand-mark-size: 2.5rem" />
 ```
 
-Când se instalează Tailwind v4 (D-012), variabilele au deja numele din tema lui (`--font-*`, `--color-*`).
+## Tailwind
+
+Tailwind v4 (D-012, D-062) folosește aceleași variabile. Fișierul `libs/ui/src/styles/tailwind-theme.css` leagă tema Tailwind de variabilele scrise de `provideBrand`. Folosește `@theme inline reference`, deci utilitarele citesc `var(--…)` direct și urmăresc picker-ul în timp real, fără să scrie variabile noi în CSS-ul final.
+
+Într-o aplicație, începutul fișierului `styles.css` arată așa:
+
+```css
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import '../../../libs/ui/src/styles/tailwind-theme.css';
+@source './**/*.{ts,html}';
+@source '../../../libs/**/*.{ts,html}';
+```
+
+`source(none)` și cele două `@source` limitează căutarea claselor la codul aplicației și al bibliotecilor. Fără ele, Tailwind citește tot repository-ul, inclusiv documentația, și adaugă clase nefolosite.
+
+Utilitarele disponibile:
+
+| Variabilă | Utilitare |
+|---|---|
+| `--font-primary`, `--font-secondary`, `--font-accent` | `font-primary`, `font-secondary`, `font-accent` |
+| `--color-primary`, `--color-on-primary` | `bg-primary`, `text-primary`, `border-primary`, `text-on-primary`, … |
+| `--color-secondary`, `--color-on-secondary` | `bg-secondary`, `text-on-secondary`, … |
+| `--color-accent`, `--color-on-accent` | `bg-accent`, `text-on-accent`, `border-accent`, … |
+
+Reguli:
+
+- Sandbox-ul nu importă `tailwindcss/preflight.css`. Preflight resetează marginile, titlurile și chenarele și ar schimba aspectul paginii. Fiecare aplicație decide singură.
+- CSS-ul fără `@layer` (regulile globale și stilurile componentelor) are prioritate peste utilitare. O aplicație nouă își pune regulile de bază în `@layer base`.
+- Nu există variantă `dark:` și nici `prefers-color-scheme` (D-052).
+- Configurarea PostCSS e în `.postcssrc.json`, la rădăcina workspace-ului, și se aplică tuturor aplicațiilor.
 
 ## Picker-ul
 

@@ -1,0 +1,14 @@
+/* Maps Tailwind v4 theme keys to the brand tokens written by provideBrand.
+   "inline" makes utilities use var(--…) directly, so they follow the picker live. */
+@theme inline reference {
+  --font-primary: var(--font-primary);
+  --font-secondary: var(--font-secondary);
+  --font-accent: var(--font-accent);
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+}
+

@@ -63,7 +63,7 @@ Rezumat. Detaliile și motivele sunt în `docs/decizii.md`.
 | Strat | Alegere | Status |
 |---|---|---|
 | Frontend | Angular 21, cu SSR (`@angular/ssr`) | Implementată (D-010, D-027) |
-| UI | Tailwind CSS v4 + PrimeNG 21 (MIT) | Acceptată, neinstalate încă (D-012, D-027, D-031) |
+| UI | Tailwind CSS v4 (instalat, tema legată de `libs/ui`) + PrimeNG 21 (MIT, neinstalat încă) | Implementată (Tailwind: D-012, D-062) · Acceptată (PrimeNG: D-027, D-031) |
 | Stil | `libs/ui`: variabile CSS pentru trei fonturi și trei culori, numele, logo-ul și semnătura, picker | Implementată (D-047, D-048, D-050, D-052, D-053) |
 | Fonturi | Google Fonts, dintr-o listă de 15 fonturi | Implementată (D-051) |
 | Bază de date, autentificare, fișiere | Supabase (Postgres, Auth, Storage), un proiect per client | Acceptată (D-004, D-013) |
