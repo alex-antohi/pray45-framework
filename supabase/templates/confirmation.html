@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ro">
+  <body style="margin:0;padding:24px;background:#ffffff;color:#1a1a1a;font-family:Arial,Helvetica,sans-serif;line-height:1.5;">
+    <div style="max-width:480px;margin:0 auto;">
+      <h1 style="font-size:22px;margin:0 0 16px;">Bine ai venit</h1>
+      <p style="margin:0 0 24px;">Apasă butonul ca să-ți confirmi adresa și să intri în contul nou:</p>
+      <p style="margin:0 0 32px;">
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 24px;border-radius:8px;background:#1a1a1a;color:#ffffff;font-weight:bold;text-decoration:none;">Intră în cont</a>
+      </p>
+      <p style="margin:0 0 8px;">Sau scrie acest cod pe pagina de autentificare:</p>
+      <p style="margin:0 0 32px;font-size:32px;font-weight:bold;letter-spacing:6px;font-family:'Courier New',monospace;">{{ .Token }}</p>
+      <p style="margin:0;font-size:13px;color:#555555;">Linkul și codul sunt valabile o oră și se pot folosi o singură dată. Dacă nu ai cerut tu acest email, îl poți ignora.</p>
+    </div>
+  </body>
+</html>

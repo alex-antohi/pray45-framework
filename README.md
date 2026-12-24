@@ -41,9 +41,10 @@ O bază de cod comună din care construim site-uri pentru clienți: site-uri de 
 
 ## Stadiu
 
-**Faza 1: configurarea de bază.** Există workspace-ul Nx, un site pentru teste, `apps/sandbox` (D-028), cadrul pentru roluri și permisiuni, `libs/auth` (D-038), și stilul aplicației, `libs/ui`: trei fonturi, trei culori, numele, logo-ul și semnătura, plus un picker care le schimbă de pe orice pagină, doar pentru cine are permisiunea `brand.manage` (D-047, D-048, D-050). Stilul unui site stă în codul aplicației și nu are mod întunecat (D-052). Următorii pași:
+**Faza 1: configurarea de bază.** Există workspace-ul Nx, un site pentru teste, `apps/sandbox` (D-028), cadrul pentru roluri și permisiuni, `libs/auth` (D-038), și stilul aplicației, `libs/ui`: trei fonturi, trei culori, numele, logo-ul și semnătura, plus un picker care le schimbă de pe orice pagină, doar pentru cine are permisiunea `brand.manage` (D-047, D-048, D-050). Stilul unui site stă în codul aplicației și nu are mod întunecat (D-052). Autentificarea prin email există: pagina `/autentificare` trimite un link și un cod de 6 cifre, iar pagina principală arată cine e autentificat (D-018, D-054). Pe proiectul Supabase găzduit trebuie setate manual adresele de întoarcere și șabloanele de email (vezi `libs/auth/README.md`). Următorii pași:
 
-1. Autentificarea prin link magic (D-018) și rolurile aplicației, pe proiectul Supabase refolosit (D-039).
+1. Rolurile sandbox-ului: un rol de rang minim, ca un cont nou să aibă acces (D-044).
+2. Resend pentru emailuri (D-014), înainte de lansare.
 
 ## Documente
 
@@ -68,7 +69,7 @@ Rezumat. Detaliile și motivele sunt în `docs/decizii.md`.
 | Fonturi | Google Fonts, dintr-o listă de 15 fonturi | Implementată (D-051) |
 | Bază de date, autentificare, fișiere | Supabase (Postgres, Auth, Storage), un proiect per client | Acceptată (D-004, D-013) |
 | Regiunea datelor | Irlanda, `eu-west-1` | Implementată (D-040) |
-| Autentificare | Doar link magic pe email, fără parole | Acceptată (D-018) |
+| Autentificare | Doar pe email, fără parole: link și cod de 6 cifre | Implementată (D-018) · mecanismul e Propus (D-054) |
 | Logică pe server | Supabase Edge Functions (TypeScript), fără backend dedicat | Acceptată (D-003) |
 | Plăți | Stripe Checkout (plăți unice și abonamente), doar cu cont | Acceptată (D-005, D-019) |
 | Facturare | Program extern, încă nestabilit | Acceptată (D-045) |
@@ -108,13 +109,14 @@ apps/
   arte-martiale/      primul client: branding, pagini, module active (mai târziu)
 libs/
   ui/                 componente și teme comune; stilul și picker-ul există (D-047, D-048)
-  auth/               roluri, permisiuni, guards (există, D-038); autentificare cu link magic (mai târziu)
+  auth/               roluri, permisiuni, guards (D-038), autentificare cu link și cod (D-018); există
   shop/               catalog, coș, checkout
   admin/              panou de administrare
   reports/            rapoarte, grafice, export CSV
 supabase/
   migrations/         schema, singura cale de a modifica baza de date (există, D-038)
   tests/              testele migrărilor, rulate pe Postgres în memorie (există, D-038)
+  templates/          emailurile de autentificare, cu link și cod (există, D-054)
   functions/          Edge Functions (Stripe, emailuri, facturare, acțiuni de admin)
 tools/
   vercel/             împachetează build-ul pentru Vercel (există, D-029)
@@ -136,6 +138,8 @@ npx nx serve sandbox
 ```
 
 Site-ul pornește la http://localhost:4200.
+
+Pe Windows, rulează comenzile dintr-un terminal deschis în `C:\...`, cu litera unității mare. Dacă litera e mică (`c:\...`, ca în unele terminale din VS Code), Vitest nu pornește („Vitest failed to find the runner”).
 
 | Ce vrei | Comandă |
 |---|---|

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AccessService, AuthService } from '@pray45/auth';
 import {
   BRAND_MARK_KINDS,
   BRAND_MARK_SHAPES,
@@ -12,11 +14,35 @@ import {
 /** Shows every style element, so changes from the picker are visible. */
 @Component({
   selector: 'app-home',
-  imports: [BrandMark],
+  imports: [BrandMark, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="bar">
       <lib-brand-mark kind="logo" shape="rectangle" />
+      <!-- Empty until the browser has read the session, on the server too. -->
+      <nav class="account">
+        @switch (auth.status()) {
+          @case ('signed-in') {
+            <span class="who">
+              {{ auth.email() }}
+              @if (access.loaded()) {
+                <span class="role">{{ access.role()?.key ?? 'fără rol' }}</span>
+              }
+            </span>
+            <button type="button" class="btn secondary" (click)="auth.signOut()">
+              Ieși
+            </button>
+          }
+          @case ('signed-out') {
+            <a
+              class="btn primary"
+              routerLink="/autentificare"
+              [queryParams]="{ returnUrl: '/' }"
+              >Intră</a
+            >
+          }
+        }
+      </nav>
     </header>
     <main>
       <section class="hero">
@@ -91,8 +117,37 @@ import {
     }
     .bar {
       --brand-mark-size: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       padding: 20px 0;
       border-bottom: 1px solid var(--line);
+    }
+    .account {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .who {
+      display: grid;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .role {
+      font-family: var(--font-accent);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .account .btn {
+      padding: 8px 16px;
+      font: inherit;
+      font-weight: 600;
+      border: 0;
+      cursor: pointer;
     }
     section {
       padding: 40px 0 8px;
@@ -188,6 +243,8 @@ import {
   `,
 })
 export class Home {
+  protected readonly auth = inject(AuthService);
+  protected readonly access = inject(AccessService);
   protected readonly brand = inject(BrandService).brand;
   protected readonly fontRoles = FONT_ROLES;
   protected readonly colorRoles = COLOR_ROLES;

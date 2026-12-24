@@ -59,7 +59,38 @@ readonly menu = computed(() =>
 }
 ```
 
-După autentificare, delogare sau schimbarea permisiunilor, apelează `access.reload()`.
+Accesul se reîncarcă singur când se schimbă utilizatorul autentificat. După o schimbare a permisiunilor, apelează `access.reload()`.
+
+## Autentificare
+
+Doar pe email, fără parole (D-018, D-054). Emailul conține un link și un cod de 6 cifre. Linkul autentifică dispozitivul pe care se deschide, iar codul pe cel pe care e scris. Prima autentificare creează contul.
+
+```ts
+// rute
+{ path: 'autentificare', loadComponent: () => import('./pages/login') }
+
+// app.routes.server.ts: sesiunea e doar în browser
+{ path: 'autentificare', renderMode: RenderMode.Client }
+```
+
+```html
+<!-- returnPath: unde se întoarce după autentificare, doar căi din același site -->
+<lib-login-form [returnPath]="returnUrl()" [texts]="textele_site-ului" />
+```
+
+`AuthService` are `status()` (`unknown` până când browserul citește sesiunea, mereu pe server; apoi `signed-in` sau `signed-out`), `email()`, `sendLink()`, `verifyCode()` și `signOut()`.
+
+### Configurarea proiectului Supabase
+
+Pentru fiecare proiect (D-013), în dashboard. Nu folosi `supabase config push`, pentru că suprascrie toată configurarea Auth.
+
+1. **Authentication → URL Configuration**
+   - Site URL: domeniul de producție al site-ului.
+   - Redirect URLs: `<domeniu>/**` pentru fiecare domeniu, plus `http://localhost:4200/**` și, pentru sandbox, `https://*-pray-45.vercel.app/**` (preview-urile Vercel).
+2. **Authentication → Emails**: șabloanele **Magic link** și **Confirm signup**, copiate din `supabase/templates/magic_link.html` și `supabase/templates/confirmation.html`, cu subiectele din `supabase/config.toml`. Ambele trebuie să conțină `{{ .ConfirmationURL }}` și `{{ .Token }}`.
+3. **Authentication → Providers → Email**: lungimea codului (Email OTP Length) 6.
+
+Până la Resend (D-014), Supabase trimite doar câteva emailuri pe oră. Pentru teste: `node tools/dev-login.mjs <email>` (D-046).
 
 ## În baza de date
 

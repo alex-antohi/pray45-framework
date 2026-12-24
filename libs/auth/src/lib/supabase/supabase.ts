@@ -1,23 +1,22 @@
 import {
   EnvironmentProviders,
   inject,
-  InjectionToken,
   makeEnvironmentProviders,
+  provideEnvironmentInitializer,
 } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { AccessSnapshot, NO_ACCESS } from '../access/access.model';
 import { AccessLoader, provideAccess } from '../access/access.service';
+import { AuthService } from './auth.service';
+import { SUPABASE_CLIENT, SupabaseConfig } from './supabase-client';
 
-export interface SupabaseConfig {
-  readonly url: string;
-  readonly publishableKey: string;
-}
+export { SUPABASE_CLIENT } from './supabase-client';
+export type { SupabaseConfig } from './supabase-client';
 
-export const SUPABASE_CLIENT = new InjectionToken<SupabaseClient>(
-  'SUPABASE_CLIENT',
-);
-
-/** Connects the app to Supabase and loads access from the current session. */
+/**
+ * Connects the app to Supabase. In the browser, access loads from the session
+ * and reloads whenever the signed-in user changes.
+ */
 export function provideSupabase(config: SupabaseConfig): EnvironmentProviders {
   return makeEnvironmentProviders([
     {
@@ -25,6 +24,8 @@ export function provideSupabase(config: SupabaseConfig): EnvironmentProviders {
       useFactory: () => createClient(config.url, config.publishableKey),
     },
     provideAccess(() => supabaseAccessLoader(inject(SUPABASE_CLIENT))),
+    // Starts listening to the session as soon as the app boots.
+    provideEnvironmentInitializer(() => inject(AuthService)),
   ]);
 }
 

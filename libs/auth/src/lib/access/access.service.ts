@@ -41,6 +41,8 @@ export class AccessService {
   private pending: Promise<void> | null = null;
 
   readonly role = computed(() => this.snapshot().role);
+  /** False while access for the current user is still loading. */
+  readonly loaded = signal(false);
 
   can(rule: AccessRule): boolean {
     const held = this.held();
@@ -67,6 +69,7 @@ export class AccessService {
   /** Call after login, logout or any change to the user's permissions. */
   reload(): Promise<void> {
     const request = ++this.latestRequest;
+    this.loaded.set(false);
     this.pending = this.fetch(request);
     return this.pending;
   }
@@ -82,6 +85,10 @@ export class AccessService {
       if (request === this.latestRequest) {
         this.snapshot.set(NO_ACCESS);
         this.pending = null;
+      }
+    } finally {
+      if (request === this.latestRequest) {
+        this.loaded.set(true);
       }
     }
   }

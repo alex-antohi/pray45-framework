@@ -63,10 +63,10 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
 - **Implementare:** Proiectul Vercel `pray-45/pray45-framework` este creat. Când apar aplicațiile în `apps/`, fiecare are nevoie de propriul „Root Directory” și de propria comandă de build în Vercel. Pentru `apps/sandbox`: `apps/sandbox/vercel.json` și `tools/vercel/build-output.mjs` (D-029). Verificat în producție pe https://pray45-framework.vercel.app.
 
 ## D-007 · Autentificare prin email
-- **Status:** Acceptată · metoda e stabilită în D-018
+- **Status:** Implementată · metoda e stabilită în D-018
 - **Data:** 2026-11-08
 - **Decizie:** Utilizatorii se autentifică prin email, cu Supabase Auth.
-- **Implementare:** —
+- **Implementare:** vezi D-018.
 
 ## D-008 · Roluri: client, angajat, admin
 - **Status:** Acceptată (cerința) · Înlocuită de D-034 (mecanismul)
@@ -136,12 +136,12 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
 - **Implementare:** Repository: https://github.com/alex-antohi/pray45-framework · Vercel: https://vercel.com/pray-45/pray45-framework
 
 ## D-018 · Autentificare doar prin link magic
-- **Status:** Acceptată
+- **Status:** Implementată · codul de 6 cifre a fost confirmat de utilizator pe 2026-11-13 · mecanismul e în D-054 · neverificată încă pe proiectul Supabase
 - **Data:** 2026-11-08
 - **Decizie:** Fără parole. Utilizatorul își introduce adresa de email și primește un link care îl autentifică. Același flux creează contul la prima utilizare.
 - **Propunere de detaliu:** emailul conține, pe lângă link, și un cod de 6 cifre (Supabase Auth suportă coduri OTP pe email). Codul rezolvă cazul în care linkul e deschis pe alt dispozitiv decât cel pe care se face cumpărătura.
 - **Consecințe:** D-014 (Resend) e necesar înainte de lansare, altfel emailurile de autentificare ating limita Supabase.
-- **Implementare:** —
+- **Implementare:** `libs/auth/src/lib/supabase/auth.service.ts`, `libs/auth/src/lib/login/login-form.ts`, `apps/sandbox/src/app/pages/login.ts` (pagina `/autentificare`), `apps/sandbox/src/app/pages/home.ts` (cine e autentificat, „Ieși”), `supabase/templates/`, `supabase/config.toml`. Pe proiectul Supabase găzduit, adresele de întoarcere și șabloanele de email se setează manual, din dashboard (D-054).
 
 ## D-019 · Cumpărare doar cu cont, cont creat direct în checkout
 - **Status:** Acceptată
@@ -489,3 +489,18 @@ Intrările noi se adaugă la final, cu următorul număr liber. Intrările vechi
   3. În sandbox, culoarea secundară e o nuanță deschisă a culorii principale: `#e3e9fb`, lângă albastrul `#1f47d6`. Pe acest fundal, culoarea principală are contrast 5,9:1.
 - **Consecințe:** Înlocuiește D-047, detaliul 4, în partea despre fundal. Un element colorat cu culoarea secundară are nevoie de un contur, pentru că altfel se pierde în fundal. Clientul trebuie să aleagă culoarea principală și cea de accent astfel încât să se vadă pe culoarea secundară; picker-ul nu verifică acest contrast. Logo-urile date ca imagini trebuie să se vadă pe fundalul ales.
 - **Implementare:** `apps/sandbox/src/styles.css`, `apps/sandbox/src/app/pages/home.ts`, `apps/sandbox/src/app/brand.config.ts`, `libs/ui/picker/src/brand-picker.ts` (eticheta culorii secundare).
+
+## D-054 · Mecanismul autentificării prin link și cod
+- **Status:** Propusă
+- **Data:** 2026-11-13
+- **Context:** Detaliază D-018. Linkul și codul trebuie să ducă utilizatorul înapoi pe pagina de unde a plecat, de exemplu în coș (D-019).
+- **Decizie propusă:**
+  1. Linkul folosește fluxul implicit din Supabase, nu PKCE. Sesiunea vine în adresa paginii, deci linkul funcționează pe orice dispozitiv. Cu PKCE, linkul ar funcționa doar în browserul care l-a cerut.
+  2. Codul de 6 cifre se verifică în pagina de autentificare (`verifyOtp`, tipul `email`) și autentifică dispozitivul pe care e scris.
+  3. După autentificare, utilizatorul se întoarce doar la o cale din același site (`returnUrl`, de ex. `/cos`). Orice altă adresă duce la pagina principală, ca linkul să nu poată trimite pe alt site.
+  4. Sesiunea stă doar în browser. Pagina `/autentificare` se randează doar în browser (D-010), iar paginile randate pe server nu arată nimic despre cont până când browserul citește sesiunea.
+  5. Accesul (`my_access`) se reîncarcă de fiecare dată când se schimbă utilizatorul autentificat.
+  6. Textele formularului se dau ca parametru, cu valori implicite în română, ca fiecare site să le poată avea în limba clientului (D-015).
+  7. Șabloanele emailurilor (`magic_link` și `confirmation`) stau în `supabase/templates/`. Pe proiectul găzduit se copiază manual în dashboard, împreună cu adresele de întoarcere permise. Nu folosim `supabase config push`, pentru că ar suprascrie toată configurarea Auth a proiectului.
+- **Consecințe:** Fiecare proiect Supabase al unui client (D-013) are nevoie de aceeași configurare manuală: Site URL, Redirect URLs (`<domeniu>/**`) și cele două șabloane. Până la Resend (D-014), SMTP-ul inclus în Supabase trimite doar câteva emailuri pe oră. Pentru teste rămâne `tools/dev-login.mjs` (D-046). Pachetul inițial al sandbox-ului a trecut de 500 KB (503 KB, din care `supabase-js` e cea mai mare parte), deci pragul de avertizare din `apps/sandbox/project.json` a crescut la 550 KB.
+- **Implementare:** `libs/auth/src/lib/supabase/auth.service.ts`, `libs/auth/src/lib/login/login-form.ts`, `apps/sandbox/src/app/app.routes.server.ts`, `supabase/templates/`, `supabase/config.toml`, `apps/sandbox/project.json`.
